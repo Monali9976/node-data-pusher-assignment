@@ -1,0 +1,88 @@
+
+openapi: 3.0.0
+info:
+  title: Node Data Pusher API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Signup:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    AccountCreate:
+      type: object
+      required: [account_name]
+      properties:
+        account_name: { type: string }
+paths:
+  /auth/signup:
+    post:
+      summary: Signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Signup' }
+      responses: { '200': { description: OK } }
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Signup' }
+      responses: { '200': { description: OK } }
+  /accounts:
+    post:
+      summary: Create account
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountCreate' }
+      responses: { '200': { description: OK } }
+  /destinations/{account_id}:
+    post:
+      summary: Create destination (admin)
+      parameters:
+        - in: path
+          name: account_id
+          required: true
+          schema: { type: string }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url: { type: string }
+                method: { type: string }
+                headers: { type: object }
+      responses: { '200': { description: OK } }
+  /server/incoming_data:
+    post:
+      summary: Receive incoming data
+      parameters:
+        - in: header
+          name: CL-X-TOKEN
+          schema: { type: string }
+        - in: header
+          name: CL-X-EVENT-ID
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses: { '200': { description: Data Received } }
